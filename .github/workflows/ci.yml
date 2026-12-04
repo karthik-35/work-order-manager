@@ -34,14 +34,8 @@ jobs:
       - name: Format check
         run: npx prettier --check "src/**/*.js" "tests/**/*.js"
 
-      - name: Unit tests
-        run: npm run test:unit
-        env:
-          NODE_ENV: test
-          JWT_SECRET: ci-only-test-signing-secret-32-bytes-minimum
-
-      - name: Integration tests
-        run: npm run test:integration
+      - name: Tests and coverage
+        run: npm test
         env:
           NODE_ENV: test
           JWT_SECRET: ci-only-test-signing-secret-32-bytes-minimum

@@ -20,7 +20,9 @@ const Dashboard = () => {
         <div style={styles.userInfo}>
           <span style={styles.role}>{user.role}</span>
           <span>{user.name}</span>
-          <button onClick={logout} style={styles.logoutBtn}>Logout</button>
+          <button onClick={logout} style={styles.logoutBtn}>
+            Logout
+          </button>
         </div>
       </header>
 
@@ -36,10 +38,7 @@ const Dashboard = () => {
 
         {showForm && (
           <div style={styles.formCard}>
-            <WorkOrderForm
-              onCreated={handleCreated}
-              onCancel={() => setShowForm(false)}
-            />
+            <WorkOrderForm onCreated={handleCreated} onCancel={() => setShowForm(false)} />
           </div>
         )}
 

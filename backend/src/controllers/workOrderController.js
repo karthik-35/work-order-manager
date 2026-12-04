@@ -5,8 +5,7 @@ const list = async (req, res, next) => {
     const { page, limit, status, priority, assigned_to, search } = req.query;
 
     // Technicians can only see their own work orders
-    const assignedTo =
-      req.user.role === 'technician' ? req.user.id : assigned_to;
+    const assignedTo = req.user.role === 'technician' ? req.user.id : assigned_to;
 
     const result = await WorkOrder.findAll({
       page: parseInt(page) || 1,
@@ -30,10 +29,7 @@ const get = async (req, res, next) => {
       return res.status(404).json({ error: 'Work order not found' });
     }
 
-    if (
-      req.user.role === 'technician' &&
-      order.assigned_to !== req.user.id
-    ) {
+    if (req.user.role === 'technician' && order.assigned_to !== req.user.id) {
       return res.status(403).json({ error: 'Access denied' });
     }
 

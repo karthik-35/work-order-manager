@@ -28,10 +28,7 @@ const findAll = async ({ page = 1, limit = 20, status, priority, assignedTo, sea
 
   const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
 
-  const countResult = await db.query(
-    `SELECT COUNT(*) FROM work_orders wo ${where}`,
-    params
-  );
+  const countResult = await db.query(`SELECT COUNT(*) FROM work_orders wo ${where}`, params);
   const total = parseInt(countResult.rows[0].count);
 
   params.push(limit, offset);
@@ -76,13 +73,25 @@ const update = async (id, { title, description, priority, status, assignedTo }) 
   const fields = [];
   const params = [];
 
-  if (title !== undefined) { fields.push(`title = $${params.push(title)}`); }
-  if (description !== undefined) { fields.push(`description = $${params.push(description)}`); }
-  if (priority !== undefined) { fields.push(`priority = $${params.push(priority)}`); }
-  if (status !== undefined) { fields.push(`status = $${params.push(status)}`); }
-  if (assignedTo !== undefined) { fields.push(`assigned_to = $${params.push(assignedTo)}`); }
+  if (title !== undefined) {
+    fields.push(`title = $${params.push(title)}`);
+  }
+  if (description !== undefined) {
+    fields.push(`description = $${params.push(description)}`);
+  }
+  if (priority !== undefined) {
+    fields.push(`priority = $${params.push(priority)}`);
+  }
+  if (status !== undefined) {
+    fields.push(`status = $${params.push(status)}`);
+  }
+  if (assignedTo !== undefined) {
+    fields.push(`assigned_to = $${params.push(assignedTo)}`);
+  }
 
-  if (!fields.length) { return findById(id); }
+  if (!fields.length) {
+    return findById(id);
+  }
 
   fields.push(`updated_at = NOW()`);
   params.push(id);
@@ -99,4 +108,13 @@ const remove = async (id) => {
   return rowCount > 0;
 };
 
-module.exports = { findAll, findById, create, update, remove, VALID_STATUSES, VALID_PRIORITIES, SLA_HOURS };
+module.exports = {
+  findAll,
+  findById,
+  create,
+  update,
+  remove,
+  VALID_STATUSES,
+  VALID_PRIORITIES,
+  SLA_HOURS,
+};

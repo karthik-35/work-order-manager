@@ -21,12 +21,7 @@ router.get(
   ctrl.list
 );
 
-router.get(
-  '/:id',
-  [param('id').isInt({ min: 1 })],
-  validate,
-  ctrl.get
-);
+router.get('/:id', [param('id').isInt({ min: 1 })], validate, ctrl.get);
 
 router.post(
   '/',
@@ -55,12 +50,6 @@ router.patch(
   ctrl.update
 );
 
-router.delete(
-  '/:id',
-  requireRole('admin'),
-  [param('id').isInt({ min: 1 })],
-  validate,
-  ctrl.remove
-);
+router.delete('/:id', requireRole('admin'), [param('id').isInt({ min: 1 })], validate, ctrl.remove);
 
 module.exports = router;

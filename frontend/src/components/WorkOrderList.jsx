@@ -82,7 +82,11 @@ const WorkOrderList = ({ refresh }) => {
           style={styles.select}
         >
           <option value="">All statuses</option>
-          {STATUSES.map((s) => <option key={s} value={s}>{s.replace('_', ' ')}</option>)}
+          {STATUSES.map((s) => (
+            <option key={s} value={s}>
+              {s.replace('_', ' ')}
+            </option>
+          ))}
         </select>
 
         <select
@@ -92,7 +96,9 @@ const WorkOrderList = ({ refresh }) => {
         >
           <option value="">All priorities</option>
           {['low', 'medium', 'high', 'critical'].map((p) => (
-            <option key={p} value={p}>{p}</option>
+            <option key={p} value={p}>
+              {p}
+            </option>
           ))}
         </select>
       </div>
@@ -109,7 +115,11 @@ const WorkOrderList = ({ refresh }) => {
             <thead>
               <tr>
                 {['ID', 'Title', 'Priority', 'Status', 'SLA Due', 'Assigned To', 'Actions'].map(
-                  (h) => <th key={h} style={styles.th}>{h}</th>
+                  (h) => (
+                    <th key={h} style={styles.th}>
+                      {h}
+                    </th>
+                  )
                 )}
               </tr>
             </thead>
@@ -131,25 +141,20 @@ const WorkOrderList = ({ refresh }) => {
                       style={{ ...styles.select, color: STATUS_COLORS[o.status] }}
                     >
                       {STATUSES.map((s) => (
-                        <option key={s} value={s}>{s.replace('_', ' ')}</option>
+                        <option key={s} value={s}>
+                          {s.replace('_', ' ')}
+                        </option>
                       ))}
                     </select>
                   </td>
                   <td style={styles.td}>
-                    {o.sla_due_at
-                      ? new Date(o.sla_due_at).toLocaleString()
-                      : '—'}
-                    {o.sla_breached && (
-                      <span style={styles.slaTag}> BREACHED</span>
-                    )}
+                    {o.sla_due_at ? new Date(o.sla_due_at).toLocaleString() : '—'}
+                    {o.sla_breached && <span style={styles.slaTag}> BREACHED</span>}
                   </td>
                   <td style={styles.td}>{o.assigned_to_name || '—'}</td>
                   <td style={styles.td}>
                     {isAdmin && (
-                      <button
-                        onClick={() => handleDelete(o.id)}
-                        style={styles.deleteBtn}
-                      >
+                      <button onClick={() => handleDelete(o.id)} style={styles.deleteBtn}>
                         Delete
                       </button>
                     )}
@@ -167,7 +172,9 @@ const WorkOrderList = ({ refresh }) => {
             >
               &laquo; Prev
             </button>
-            <span>Page {meta.page} of {meta.pages} ({meta.total} total)</span>
+            <span>
+              Page {meta.page} of {meta.pages} ({meta.total} total)
+            </span>
             <button
               disabled={meta.page >= meta.pages}
               onClick={() => setFilters((f) => ({ ...f, page: f.page + 1 }))}
@@ -203,7 +210,13 @@ const styles = {
   slaTag: { color: '#dc2626', fontWeight: 700, fontSize: '0.75rem' },
   error: { color: '#dc2626' },
   empty: { color: '#6b7280', textAlign: 'center', padding: '2rem' },
-  pagination: { display: 'flex', gap: '1rem', alignItems: 'center', justifyContent: 'center', marginTop: '1rem' },
+  pagination: {
+    display: 'flex',
+    gap: '1rem',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: '1rem',
+  },
   pageBtn: {
     padding: '0.4rem 0.8rem',
     border: '1px solid #d1d5db',

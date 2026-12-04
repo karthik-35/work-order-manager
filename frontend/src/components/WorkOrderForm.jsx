@@ -14,8 +14,7 @@ const WorkOrderForm = ({ onCreated, onCancel }) => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const handleChange = (e) =>
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  const handleChange = (e) => setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -66,7 +65,13 @@ const WorkOrderForm = ({ onCreated, onCancel }) => {
 
       <div style={styles.field}>
         <label htmlFor="priority">Priority</label>
-        <select id="priority" name="priority" value={form.priority} onChange={handleChange} style={styles.input}>
+        <select
+          id="priority"
+          name="priority"
+          value={form.priority}
+          onChange={handleChange}
+          style={styles.input}
+        >
           {PRIORITIES.map((p) => (
             <option key={p} value={p}>
               {p.charAt(0).toUpperCase() + p.slice(1)}
