@@ -96,23 +96,39 @@ work-order-manager/
 Copy `.env.example` to `.env` inside the `backend/` directory and fill in the values:
 
 ```bash
-cp backend/.env.example backend/.env
+test -f backend/.env || cp backend/.env.example backend/.env
 ```
 
 | Variable         | Description                                 | Default / Example                  |
 |------------------|---------------------------------------------|------------------------------------|
 | `NODE_ENV`       | Runtime environment                         | `development`                      |
+| `HOST`           | Backend bind address; override explicitly for deployment | `127.0.0.1` |
 | `PORT`           | Port the API server listens on              | `3001`                             |
 | `DB_HOST`        | PostgreSQL host                             | `localhost`                        |
 | `DB_PORT`        | PostgreSQL port                             | `5432`                             |
 | `DB_NAME`        | Application database name                   | `work_orders_db`                   |
 | `DB_USER`        | PostgreSQL user                             | `postgres`                         |
 | `DB_PASSWORD`    | PostgreSQL password                         | `your_password`                    |
-| `JWT_SECRET`     | Secret key for signing JWTs (keep private)  | `change-me-in-production`          |
+| `JWT_SECRET`     | Required private random signing secret, at least 32 bytes | No default |
 | `JWT_EXPIRES_IN` | JWT expiry duration                         | `24h`                              |
 | `TEST_DB_NAME`   | Separate database used by Jest tests        | `work_orders_test_db`              |
 
 > **Never commit `.env` to version control.** Use a secrets manager or CI environment secrets in production.
+
+Set `JWT_SECRET` privately before starting the backend. Generate a fresh value
+locally with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
+and save it only in `backend/.env` or your runtime environment. Startup rejects
+missing, blank, or shorter-than-32-byte secrets. Existing local `.env` files are
+preserved; replace any exposed signing secret manually when authorized. Changing
+it invalidates existing tokens. Tests supply explicit test-only secrets and do
+not load the local `.env` through runtime configuration.
+
+The backend binds to `127.0.0.1` by default. Set `HOST` explicitly only when the
+backend should accept connections from another interface.
+
+The root `.gitignore` prepares local environment files, dependencies, coverage,
+and build output to be excluded. Previously tracked files remain tracked until a
+separate index cleanup; adding ignore rules does not remove secrets from history.
 
 ---
 
@@ -202,10 +218,13 @@ All `/api/work-orders` routes require `Authorization: Bearer <token>`.
 {
   "email": "user@example.com",
   "password": "minimum8chars",
-  "name": "Jane Smith",
-  "role": "technician"   // optional, defaults to "technician"; use "admin" for admin access
+  "name": "Jane Smith"
 }
 ```
+
+Public registration always creates a `technician`. Requests containing `role`
+are rejected. Administrator accounts must be provisioned through a trusted
+administrative process; this API does not offer public administrator creation.
 
 ### Work Orders
 

@@ -1,23 +1,22 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const { jwtSecret } = require('../config/runtime');
 
 const signToken = (user) =>
-  jwt.sign(
-    { id: user.id, email: user.email, role: user.role, name: user.name },
-    process.env.JWT_SECRET,
-    { expiresIn: process.env.JWT_EXPIRES_IN || '24h' }
-  );
+  jwt.sign({ id: user.id, email: user.email, role: user.role, name: user.name }, jwtSecret, {
+    expiresIn: process.env.JWT_EXPIRES_IN || '24h',
+  });
 
 const register = async (req, res, next) => {
   try {
-    const { email, password, name, role } = req.body;
+    const { email, password, name } = req.body;
 
     const existing = await User.findByEmail(email);
     if (existing) {
       return res.status(409).json({ error: 'Email already registered' });
     }
 
-    const user = await User.create({ email, password, name, role });
+    const user = await User.create({ email, password, name, role: 'technician' });
     const token = signToken(user);
 
     res.status(201).json({ token, user });

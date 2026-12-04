@@ -1,4 +1,4 @@
-require('dotenv').config();
+const { host } = require('./config/runtime');
 const express = require('express');
 const cors = require('cors');
 const authRoutes = require('./routes/auth');
@@ -21,9 +21,9 @@ app.use(errorHandler);
 const PORT = process.env.PORT || 3001;
 
 if (require.main === module) {
-  app.listen(PORT, () => {
+  app.listen(PORT, host, () => {
     // eslint-disable-next-line no-console
-    console.warn(`Server running on port ${PORT}`);
+    console.warn(`Server running at http://${host}:${PORT}`);
   });
 }
 

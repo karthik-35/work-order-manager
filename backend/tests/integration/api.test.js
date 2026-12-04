@@ -1,3 +1,4 @@
+process.env.JWT_SECRET = 'test-only-signing-secret-at-least-32-bytes';
 const request = require('supertest');
 const app = require('../../src/app');
 
@@ -27,17 +28,16 @@ const mockTech = {
 
 // Generate a real JWT for testing
 const jwt = require('jsonwebtoken');
-process.env.JWT_SECRET = 'test-secret';
 
 const adminToken = jwt.sign(
   { id: mockAdmin.id, email: mockAdmin.email, role: mockAdmin.role, name: mockAdmin.name },
-  'test-secret',
+  process.env.JWT_SECRET,
   { expiresIn: '1h' }
 );
 
 const techToken = jwt.sign(
   { id: mockTech.id, email: mockTech.email, role: mockTech.role, name: mockTech.name },
-  'test-secret',
+  process.env.JWT_SECRET,
   { expiresIn: '1h' }
 );
 
@@ -65,6 +65,46 @@ describe('POST /api/auth/login', () => {
 });
 
 describe('POST /api/auth/register', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('rejects public role selection before touching the database', async () => {
+    for (const role of ['admin', 'technician', null]) {
+      const res = await request(app).post('/api/auth/register').send({
+        email: 'new@example.com',
+        password: 'password123',
+        name: 'New User',
+        role,
+      });
+      expect(res.status).toBe(400);
+    }
+    expect(db.query).not.toHaveBeenCalled();
+  });
+
+  it('creates a technician when no role is supplied', async () => {
+    db.query.mockResolvedValueOnce({ rows: [] }).mockResolvedValueOnce({
+      rows: [
+        {
+          id: 3,
+          email: 'new@example.com',
+          name: 'New User',
+          role: 'technician',
+        },
+      ],
+    });
+    const res = await request(app).post('/api/auth/register').send({
+      email: 'new@example.com',
+      password: 'password123',
+      name: 'New User',
+    });
+    expect(res.status).toBe(201);
+    expect(res.body.user.role).toBe('technician');
+    const insert = db.query.mock.calls.find(([sql]) => sql.includes('INSERT INTO users'));
+    expect(insert[1][3]).toBe('technician');
+    expect(jwt.verify(res.body.token, process.env.JWT_SECRET).role).toBe('technician');
+  });
+
   it('returns 400 when password is too short', async () => {
     const res = await request(app).post('/api/auth/register').send({
       email: 'new@example.com',
@@ -107,9 +147,7 @@ describe('GET /api/work-orders', () => {
   });
 
   it('filters by assigned_to for technician role', async () => {
-    db.query
-      .mockResolvedValueOnce({ rows: [{ count: '0' }] })
-      .mockResolvedValueOnce({ rows: [] });
+    db.query.mockResolvedValueOnce({ rows: [{ count: '0' }] }).mockResolvedValueOnce({ rows: [] });
 
     const res = await request(app)
       .get('/api/work-orders')

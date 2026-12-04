@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const { jwtSecret } = require('../config/runtime');
 
 const authenticate = (req, res, next) => {
   const authHeader = req.headers['authorization'];
@@ -9,7 +10,7 @@ const authenticate = (req, res, next) => {
   }
 
   try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET);
+    const payload = jwt.verify(token, jwtSecret);
     req.user = payload;
     next();
   } catch {
@@ -17,7 +18,8 @@ const authenticate = (req, res, next) => {
   }
 };
 
-const requireRole = (...roles) =>
+const requireRole =
+  (...roles) =>
   (req, res, next) => {
     if (!req.user || !roles.includes(req.user.role)) {
       return res.status(403).json({ error: 'Insufficient permissions' });

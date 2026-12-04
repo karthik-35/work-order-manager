@@ -12,7 +12,7 @@ router.post(
     body('email').isEmail().normalizeEmail(),
     body('password').isLength({ min: 8 }).withMessage('Password must be at least 8 characters'),
     body('name').trim().notEmpty().withMessage('Name is required'),
-    body('role').optional().isIn(['admin', 'technician']),
+    body('role').not().exists().withMessage('Role cannot be selected during public registration'),
   ],
   validate,
   register
@@ -20,10 +20,7 @@ router.post(
 
 router.post(
   '/login',
-  [
-    body('email').isEmail().normalizeEmail(),
-    body('password').notEmpty(),
-  ],
+  [body('email').isEmail().normalizeEmail(), body('password').notEmpty()],
   validate,
   login
 );
